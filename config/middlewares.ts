@@ -1,11 +1,15 @@
 import type { Core } from "@strapi/strapi";
 
-const corsOrigins = (
+const configuredCorsOrigins = (
   process.env.CORS_ORIGINS ?? "http://localhost:5173,http://127.0.0.1:5173"
 )
   .split(",")
   .map((origin) => origin.trim())
   .filter(Boolean);
+const corsOrigins = [...new Set([
+  ...configuredCorsOrigins,
+  "https://dripburger.vercel.app",
+])];
 
 const config: Core.Config.Middlewares = [
   "strapi::logger",
