@@ -98,10 +98,15 @@ Hosted on **Render** (persistent Node process — Strapi doesn't run well on ser
 The repository also includes a Render Blueprint (`render.yaml`). To create a
 new service from it, configure the secrets listed as **sync false** in the
 Render dashboard: `DATABASE_URL` for this CMS alone, `CORS_ORIGINS`,
-`CLOUDINARY_NAME`, `CLOUDINARY_KEY`, and `CLOUDINARY_SECRET`. The blueprint
-generates the Strapi signing secrets. Keep `DATABASE_SSL_REJECT_UNAUTHORIZED`
-enabled for hosted PostgreSQL. Do not reuse the operations-engine database or
-commit production `.env` files.
+`CLOUDINARY_NAME`, `CLOUDINARY_KEY`, `CLOUDINARY_SECRET`, and the Strapi
+signing secrets. If reusing the existing production CMS database, copy the
+existing service's `APP_KEYS`, `API_TOKEN_SALT`, `ADMIN_JWT_SECRET`,
+`TRANSFER_TOKEN_SALT`, `JWT_SECRET`, and `ENCRYPTION_KEY` values exactly;
+changing them can invalidate existing API tokens or stored encrypted values.
+For a genuinely new CMS/database, generate fresh unique values and save them
+securely. Keep `DATABASE_SSL_REJECT_UNAUTHORIZED` enabled for hosted
+PostgreSQL. Do not reuse the operations-engine database or commit production
+`.env` files.
 
 **Known limitation:** currently on Render's free tier, which spins down after inactivity — the first request after idle time may take several seconds. Accepted for now during frontend integration testing; revisit before onboarding real restaurant traffic.
 
