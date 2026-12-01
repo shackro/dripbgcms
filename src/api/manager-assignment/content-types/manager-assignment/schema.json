@@ -1,0 +1,21 @@
+{
+  "kind": "collectionType",
+  "collectionName": "manager_assignments",
+  "info": {
+    "singularName": "manager-assignment",
+    "pluralName": "manager-assignments",
+    "displayName": "Manager Assignment"
+  },
+  "options": {
+    "draftAndPublish": true
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "admin_email": {
+      "type": "string"
+    },
+    "restaurant_id": {
+      "type": "string"
+    }
+  }
+}

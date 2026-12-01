@@ -1,0 +1,13 @@
+{
+  "collectionName": "components_menu_checklist_items",
+  "info": {
+    "displayName": "Checklist Item"
+  },
+  "options": {},
+  "attributes": {
+    "label": {
+      "type": "string"
+    }
+  },
+  "config": {}
+}

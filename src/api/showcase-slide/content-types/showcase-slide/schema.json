@@ -1,0 +1,110 @@
+{
+  "kind": "collectionType",
+  "collectionName": "showcase_slides",
+  "info": {
+    "singularName": "showcase-slide",
+    "pluralName": "showcase-slides",
+    "displayName": "Homepage Showcase Slide"
+  },
+  "options": {
+    "draftAndPublish": true
+  },
+  "attributes": {
+    "tab_label": {
+      "type": "string",
+      "required": true
+    },
+    "tabLabel": {
+      "type": "string"
+    },
+    "badge": {
+      "type": "string"
+    },
+    "eyebrow": {
+      "type": "string"
+    },
+    "headline": {
+      "type": "string",
+      "required": true
+    },
+    "highlightWord": {
+      "type": "string"
+    },
+    "body": {
+      "type": "text"
+    },
+    "description": {
+      "type": "text"
+    },
+    "priceOrTag": {
+      "type": "string"
+    },
+    "media": {
+      "type": "media",
+      "multiple": false,
+      "allowedTypes": ["images", "videos"]
+    },
+    "media_url": {
+      "type": "string"
+    },
+    "mediaUrl": {
+      "type": "string"
+    },
+    "button_label": {
+      "type": "string"
+    },
+    "ctaLabel": {
+      "type": "string"
+    },
+    "button_link": {
+      "type": "string"
+    },
+    "scrollTargetId": {
+      "type": "string"
+    },
+    "visualType": {
+      "type": "enumeration",
+      "enum": ["image", "video"]
+    },
+    "accentColor": {
+      "type": "enumeration",
+      "enum": ["amber", "pink", "lime", "sky"]
+    },
+    "heightPreset": {
+      "type": "enumeration",
+      "enum": ["compact", "standard", "tall"],
+      "default": "standard"
+    },
+    "accent": {
+      "type": "enumeration",
+      "enum": ["amber", "pink", "lime", "sky"]
+    },
+    "layout": {
+      "type": "enumeration",
+      "enum": ["media-left", "media-right"],
+      "default": "media-left"
+    },
+    "autoplay_seconds": {
+      "type": "integer",
+      "default": 7,
+      "min": 3,
+      "max": 30
+    },
+    "pause_on_hover": {
+      "type": "boolean",
+      "default": true
+    },
+    "is_active": {
+      "type": "boolean",
+      "default": true
+    },
+    "sort_order": {
+      "type": "integer",
+      "default": 0
+    },
+    "restaurant_id": {
+      "type": "string",
+      "required": true
+    }
+  }
+}

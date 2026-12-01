@@ -1,0 +1,110 @@
+{
+  "kind": "collectionType",
+  "collectionName": "menu_items",
+  "info": {
+    "singularName": "menu-item",
+    "pluralName": "menu-items",
+    "displayName": "Menu Item"
+  },
+  "options": {
+    "draftAndPublish": true
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "category": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::category.category",
+      "required": true,
+      "inversedBy": "menu_items"
+    },
+    "name": {
+      "type": "string",
+      "required": true
+    },
+    "description": {
+      "type": "text"
+    },
+    "price": {
+      "type": "decimal"
+    },
+    "image": {
+      "type": "media",
+      "multiple": false,
+      "allowedTypes": [
+        "images"
+      ]
+    },
+    "gallery": {
+      "type": "media",
+      "multiple": true,
+      "allowedTypes": [
+        "images"
+      ]
+    },
+    "is_available": {
+      "type": "boolean"
+    },
+    "stock_quantity": {
+      "type": "integer",
+      "min": 0
+    },
+    "par_level": {
+      "type": "integer",
+      "min": 0
+    },
+    "station": {
+      "type": "enumeration",
+      "enum": ["grill", "cold_bar"]
+    },
+    "color_hex": {
+      "type": "string"
+    },
+    "restaurant_id": {
+      "type": "string",
+      "required": true
+    },
+    "status_badge": {
+      "type": "enumeration",
+      "enum": [
+        "best_seller",
+        "chefs_choice",
+        "none"
+      ]
+    },
+    "spice_level": {
+      "type": "enumeration",
+      "enum": [
+        "mild",
+        "medium",
+        "hot"
+      ]
+    },
+    "is_halal": {
+      "type": "boolean"
+    },
+    "is_vegetarian": {
+      "type": "boolean"
+    },
+    "is_vegan": {
+      "type": "boolean"
+    },
+    "inclusions": {
+      "type": "component",
+      "component": "menu.checklist-item",
+      "repeatable": true
+    },
+    "suggested_addons": {
+      "type": "relation",
+      "relation": "manyToMany",
+      "target": "api::menu-item.menu-item",
+      "inversedBy": "suggested_by"
+    },
+    "suggested_by": {
+      "type": "relation",
+      "relation": "manyToMany",
+      "target": "api::menu-item.menu-item",
+      "mappedBy": "suggested_addons"
+    }
+  }
+}
