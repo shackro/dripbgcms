@@ -14,9 +14,6 @@
       "type": "string",
       "required": true
     },
-    "tabLabel": {
-      "type": "string"
-    },
     "badge": {
       "type": "string"
     },
@@ -45,9 +42,6 @@
       "allowedTypes": ["images", "videos"]
     },
     "media_url": {
-      "type": "string"
-    },
-    "mediaUrl": {
       "type": "string"
     },
     "button_label": {
