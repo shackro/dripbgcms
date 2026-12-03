@@ -661,7 +661,6 @@ export interface ApiShowcaseSlideShowcaseSlide
       Schema.Attribute.Private;
     media: Schema.Attribute.Media<'images' | 'videos'>;
     media_url: Schema.Attribute.String;
-    mediaUrl: Schema.Attribute.String;
     pause_on_hover: Schema.Attribute.Boolean & Schema.Attribute.DefaultTo<true>;
     priceOrTag: Schema.Attribute.String;
     publishedAt: Schema.Attribute.DateTime;
@@ -669,7 +668,6 @@ export interface ApiShowcaseSlideShowcaseSlide
     scrollTargetId: Schema.Attribute.String;
     sort_order: Schema.Attribute.Integer & Schema.Attribute.DefaultTo<0>;
     tab_label: Schema.Attribute.String & Schema.Attribute.Required;
-    tabLabel: Schema.Attribute.String;
     updatedAt: Schema.Attribute.DateTime;
     updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
