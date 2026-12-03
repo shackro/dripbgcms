@@ -18,6 +18,8 @@ services:
         value: 0.0.0.0
       - key: DATABASE_CLIENT
         value: postgres
+      - key: DATABASE_SCHEMA
+        value: restaurant_cms
       - key: DATABASE_URL
         sync: false
       - key: DATABASE_SSL_REJECT_UNAUTHORIZED
