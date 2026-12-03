@@ -17,6 +17,29 @@ const MIME_EXTENSIONS = new Map([
   ["image/webp", new Set([".webp"])],
 ]);
 
+function getMediaSeedMode(env = process.env) {
+  if (env.NODE_ENV !== "production") return "write";
+  if (env.CONFIRM_PRODUCTION_MEDIA_IMPORT !== "YES") return "dry-run";
+
+  const missingCloudinaryVariables = [
+    "CLOUDINARY_NAME",
+    "CLOUDINARY_KEY",
+    "CLOUDINARY_SECRET",
+  ].filter((name) => !env[name]?.trim());
+  if (missingCloudinaryVariables.length > 0) {
+    throw new Error(
+      `Production media import requires ${missingCloudinaryVariables.join(", ")} in the service environment.`,
+    );
+  }
+  return "write";
+}
+
+function isCloudinaryMedia(media) {
+  return media?.provider === "cloudinary"
+    && typeof media.url === "string"
+    && media.url.startsWith("https://res.cloudinary.com/");
+}
+
 function downloadImage(url, directory, index) {
   const parsedUrl = new URL(url);
   if (parsedUrl.protocol !== "https:" || parsedUrl.hostname !== "res.cloudinary.com") {
@@ -62,8 +85,13 @@ function downloadImage(url, directory, index) {
 }
 
 async function seedMenuImages() {
+  const runMode = getMediaSeedMode();
+  const isProduction = process.env.NODE_ENV === "production";
   const catalog = loadOnlineCatalog();
   const restaurantId = process.env.SEED_MENU_RESTAURANT_ID || DEFAULT_RESTAURANT_ID;
+  if (isProduction && restaurantId !== DEFAULT_RESTAURANT_ID) {
+    throw new Error("Production media import is restricted to the configured Drip Burgers restaurant.");
+  }
   const appContext = await compileStrapi();
   const strapi = createStrapi(appContext);
   const tempDirectory = mkdtempSync(path.join(os.tmpdir(), "drip-menu-images-"));
@@ -72,8 +100,15 @@ async function seedMenuImages() {
     await strapi.load();
 
     const databaseClient = strapi.config.get("database.connection.client");
-    if (process.env.NODE_ENV === "production" || databaseClient !== "sqlite") {
-      throw new Error("Menu image seeding is restricted to local SQLite development.");
+    if (
+      (isProduction && databaseClient !== "postgres")
+      || (!isProduction && databaseClient !== "sqlite")
+    ) {
+      throw new Error(
+        isProduction
+          ? "Production media repair requires the CMS PostgreSQL database."
+          : "Local menu image seeding is restricted to SQLite development.",
+      );
     }
 
     const itemService = strapi.documents("api::menu-item.menu-item");
@@ -96,6 +131,8 @@ async function seedMenuImages() {
     const uploadedByUrl = new Map();
     let attached = 0;
     let alreadyLinked = 0;
+    let plannedUploads = 0;
+    let plannedLinkRepairs = 0;
     let missingCatalogImages = 0;
     let missingCmsItems = 0;
 
@@ -115,12 +152,45 @@ async function seedMenuImages() {
       }
 
       const gallery = Array.isArray(item.gallery) ? item.gallery : [];
-      if (gallery.length > 0) {
+      const durableMedia = [item.image, ...gallery].find(isCloudinaryMedia);
+      if (durableMedia) {
+        const cloudinaryGallery = gallery.filter(isCloudinaryMedia);
+        const imageNeedsRepair = !isCloudinaryMedia(item.image);
+        const galleryNeedsRepair = gallery.length === 0
+          || gallery.some((media) => !isCloudinaryMedia(media));
+        if (imageNeedsRepair || galleryNeedsRepair) {
+          if (runMode === "dry-run") {
+            plannedLinkRepairs += 1;
+          } else {
+            const data = {};
+            if (imageNeedsRepair) data.image = durableMedia.id;
+            if (galleryNeedsRepair) {
+              data.gallery = [
+                ...new Set([durableMedia.id, ...cloudinaryGallery.map((media) => media.id)]),
+              ];
+            }
+            await itemService.update({
+              documentId: item.documentId,
+              data,
+              status: "published",
+            });
+          }
+          alreadyLinked += 1;
+        }
+        continue;
+      }
+
+      if (runMode === "dry-run") {
+        plannedUploads += 1;
+        continue;
+      }
+
+      if (!isProduction && gallery.length > 0) {
         alreadyLinked += 1;
         continue;
       }
 
-      if (item.image) {
+      if (!isProduction && item.image) {
         await itemService.update({
           documentId: item.documentId,
           data: { gallery: [item.image.id] },
@@ -146,6 +216,11 @@ async function seedMenuImages() {
         if (!uploadedFile || !Number.isInteger(uploadedFile.id)) {
           throw new Error(`Strapi did not return a media record for ${product.name}.`);
         }
+        if (isProduction && !isCloudinaryMedia(uploadedFile)) {
+          throw new Error(
+            `Production upload did not return a durable Cloudinary URL for ${product.name}.`,
+          );
+        }
         file = uploadedFile;
         uploadedByUrl.set(url, file);
       }
@@ -161,11 +236,21 @@ async function seedMenuImages() {
       attached += 1;
     }
 
-    console.log(
-      `Menu image sync complete for ${catalog.store.name}: ${attached} items received an official photo, `
-      + `${alreadyLinked} already had media, ${missingCatalogImages} catalog items have no source photo, `
-      + `${missingCmsItems} source items had no matching CMS record.`,
-    );
+    if (runMode === "dry-run") {
+      console.log(
+        `Production media dry run for ${catalog.store.name}: ${plannedUploads} items need an official Cloudinary upload, `
+        + `${plannedLinkRepairs} items can reuse existing Cloudinary media, `
+        + `${missingCatalogImages} catalog items have no source photo, `
+        + `${missingCmsItems} source items had no matching CMS record. `
+        + "No media or menu records were changed. Set CONFIRM_PRODUCTION_MEDIA_IMPORT=YES to apply the repair.",
+      );
+    } else {
+      console.log(
+        `Menu image sync complete for ${catalog.store.name}: ${attached} items received an official photo, `
+        + `${alreadyLinked} already had durable media, ${missingCatalogImages} catalog items have no source photo, `
+        + `${missingCmsItems} source items had no matching CMS record.`,
+      );
+    }
   } finally {
     try {
       await strapi.destroy();
@@ -175,7 +260,11 @@ async function seedMenuImages() {
   }
 }
 
-seedMenuImages().catch((error) => {
-  console.error("Could not sync menu images from the Drip Burgers online catalog:", error);
-  process.exitCode = 1;
-});
+if (require.main === module) {
+  seedMenuImages().catch((error) => {
+    console.error("Could not sync menu images from the Drip Burgers online catalog:", error);
+    process.exitCode = 1;
+  });
+}
+
+module.exports = { getMediaSeedMode, isCloudinaryMedia };

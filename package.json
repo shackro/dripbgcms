@@ -13,6 +13,7 @@
     "seed:online-menu": "node scripts/seed-online-menu.cjs",
     "seed:menu-images": "node scripts/seed-menu-images.cjs",
     "seed:showcase": "node scripts/seed-showcase.cjs",
+    "test:media": "node --test scripts/seed-menu-images.test.cjs",
     "start": "strapi start",
     "strapi": "strapi",
     "upgrade": "npx @strapi/upgrade latest",

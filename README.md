@@ -46,6 +46,17 @@ Your own team continues using the default Super Admin role, which is unaffected 
 
 Production uploads go to **Cloudinary**, configured in `config/plugins.ts`. Local development uses Strapi's local upload provider when Cloudinary credentials are not configured, so menu photos can be tested without production credentials. Local uploaded files live in `public/uploads`; production needs Cloudinary because hosts such as Render don't persist local files across redeploys. `config/middlewares.ts` also allowlists `res.cloudinary.com` in the Content Security Policy so hosted images display in the admin panel and elsewhere.
 
+### Repairing migrated production menu images
+
+The menu image importer defaults to a read-only dry run in production. Set
+`CLOUDINARY_NAME`, `CLOUDINARY_KEY`, and `CLOUDINARY_SECRET` on the CMS Render
+service, deploy the importer, and run `npm run seed:menu-images` from the CMS
+Render Shell to review the plan. To apply it, run
+`CONFIRM_PRODUCTION_MEDIA_IMPORT=YES npm run seed:menu-images`. The repair
+reuses the official catalog's available product photos, replaces stale local
+media links with verified Cloudinary uploads, and leaves products without a
+source photo unchanged.
+
 ---
 
 ## Environment variables
