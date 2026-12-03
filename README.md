@@ -2,7 +2,7 @@
 
 Strapi 5 CMS for the WhatsApp-integrated restaurant menu PWA. This service owns menu content and homepage showcase slides — categories, dishes, addons, images, and showcase media. Orders, customers, and loyalty live in a separate Express + Supabase backend (`restaurant-engine`); the two systems don't share a database.
 
-**Live URL:** `https://restaurant-menu-cms-s0ac.onrender.com`
+**Live URL:** `https://dripbgcms.onrender.com`
 **API reference for consumers of this service:** see the separately shared CMS API docs (covers `populate`, filtering by `restaurant_id`, response shapes, image formats).
 
 ---
